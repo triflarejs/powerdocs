@@ -1,0 +1,88 @@
+---
+title: Writing content
+description: Frontmatter, slugs, and the components available in MDX.
+order: 3
+---
+
+import {
+  Callout,
+  Card,
+  Cards,
+  Step,
+  Steps,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@triflarejs/powerdocs/theme/components/mdx';
+
+## Frontmatter
+
+Every page starts with a YAML block. `title` and `description` appear in the
+page header and in the document metadata.
+
+```yaml
+---
+title: Deployment
+description: Ship the built site.
+order: 10
+draft: false
+toc: true
+---
+```
+
+| Field           | Effect                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `title`         | Page heading and sidebar label. Falls back to the first `#` heading, then the filename. |
+| `description`   | Lead paragraph and meta description.                                                    |
+| `sidebar_label` | Sidebar text when it should differ from the title.                                      |
+| `order`         | Sort position within its sidebar group.                                                 |
+| `group`         | Moves the page into a named group at the top of the sidebar.                            |
+| `slug`          | Overrides the URL derived from the file path.                                           |
+| `draft`         | Keeps the page out of the sidebar, sitemap, and search index.                           |
+| `toc`           | Set to `false` to hide the right-hand table of contents.                                |
+
+## Slugs
+
+File paths become URLs. Numeric prefixes sort pages and are removed from the
+URL, and `index` collapses to its folder.
+
+<Steps>
+  <Step title="docs/guides/01-install.md">Becomes `/guides/install` with order 1.</Step>
+  <Step title="docs/guides/index.md">Becomes `/guides`.</Step>
+  <Step title="docs/index.md">Becomes `/`.</Step>
+</Steps>
+
+<Callout type="warning" title="Slugs must be unique">
+  Two files that resolve to the same URL fail the scan and name both files. A `slug` in frontmatter is applied before
+  the duplicate check.
+</Callout>
+
+## Components
+
+MDX pages import from `@triflarejs/powerdocs/theme/components/mdx`. Tabs and cards
+are only rendered where they are used.
+
+<Tabs defaultValue="callout">
+  <TabsList>
+    <TabsTrigger value="callout">Callout</TabsTrigger>
+    <TabsTrigger value="tabs">Tabs</TabsTrigger>
+  </TabsList>
+  <TabsContent value="callout">
+    <Callout type="tip" title="Tip">
+      Callouts take `note`, `tip`, `warning`, or `danger`.
+    </Callout>
+  </TabsContent>
+  <TabsContent value="tabs">
+    Tabs are the shadcn Tabs components, re-exported with the rest of the docs components.
+  </TabsContent>
+</Tabs>
+
+<Cards>
+  <Card title="Steps" href="/guides/writing-content#components">
+    Numbered sequences for setup instructions.
+  </Card>
+  <Card title="Cards" href="/guides/writing-content#components">
+    Two-column links to related pages.
+  </Card>
+</Cards>

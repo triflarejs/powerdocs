@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/triflarejs/libproduct/latest/product.schema.json
+
+# Identity
+name: 'Triflare PowerDocs'
+command: 'powerdocs'
+tagline: 'Generate documentation websites with Markdown.'
+author: 'Triflare'
+homepage: 'https://github.com/triflarejs/powerdocs'
+
+# Theme color
+theme:
+  accent: '#28AAED' # The primary accent
+  accentSecondary: '#0284C7' # The secondary accent
+
+# PowerDocs custom sections
+branding:
+  colors:
+    tertiary: '#005EA1'
+
+defaults:
+  configFilename: 'powerdocs.yml'
+  contentDirectory: 'docs'
+  outputDirectory: 'dist'
+  devPort: 4321

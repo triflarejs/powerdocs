@@ -1,0 +1,8 @@
+content:
+  dir: docs
+output:
+  dir: dist
+  basePath: /
+site:
+  url: https://example.com
+  editLink: https://example.com/edit/{path}
