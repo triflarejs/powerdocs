@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 import type { RsbuildConfig, RsbuildInstance } from '@rsbuild/core';
 import { createRsbuild } from '@rsbuild/core';
@@ -15,8 +15,21 @@ import type { LoadedConfig } from '../core/config.ts';
 import type { SiteProduct } from '../product.ts';
 import { MANIFEST_ID, PAGES_ID, contentDirectories, contentPaths, powerdocsContent } from '../rsbuild/content.ts';
 import type { VersionInput } from '../core/versions.ts';
+import { PACKAGE_ROOT } from '../product.ts';
 
 const require = createRequire(import.meta.url);
+
+// Tailwind resolves CSS imports from the stylesheet directory using
+// node_modules lookup, then NODE_PATH. The project's node_modules comes first
+// through the normal lookup; the PowerDocs package is the fallback for a
+// global install, where the theme is copied into a project with no deps.
+function addFallbackModulePath(): void {
+  const fallback = join(PACKAGE_ROOT, 'node_modules');
+  const current = (process.env.NODE_PATH ?? '').split(delimiter).filter(Boolean);
+  if (current.includes(fallback)) return;
+  process.env.NODE_PATH = [...current, fallback].join(delimiter);
+}
+addFallbackModulePath();
 
 export interface SiteContext {
   projectRoot: string;
@@ -54,6 +67,18 @@ function aliases({ themeDir, generatedDir }: SiteContext) {
     '@': themeDir,
     [MANIFEST_ID]: paths.manifest,
     [PAGES_ID]: paths.pages,
+  };
+}
+
+/**
+ * The theme is copied into the project, so its bare imports resolve from the
+ * project first. The explicit project path keeps packages resolved from the
+ * PowerDocs package (for example in a global install) on the same copy of
+ * React as the theme. PowerDocs's own node_modules is the final fallback.
+ */
+function rspackResolve({ projectRoot }: SiteContext) {
+  return {
+    modules: [join(projectRoot, 'node_modules'), 'node_modules', join(PACKAGE_ROOT, 'node_modules')],
   };
 }
 
@@ -176,6 +201,7 @@ export async function clientConfig(context: SiteContext): Promise<RsbuildConfig>
       htmlPlugin: false,
       rspack: {
         module: { rules: [mdxRule(context.config)] },
+        resolve: rspackResolve(context),
         plugins,
       },
     },
@@ -209,6 +235,7 @@ export async function serverConfig(context: SiteContext): Promise<RsbuildConfig>
       htmlPlugin: false,
       rspack: {
         module: { rules: [mdxRule(context.config)] },
+        resolve: rspackResolve(context),
         plugins,
       },
     },
@@ -249,6 +276,7 @@ export function devConfig(context: SiteContext, { port }: { port: number }): Rsb
     tools: {
       rspack: {
         module: { rules: [mdxRule(context.config)] },
+        resolve: rspackResolve(context),
       },
     },
   };
