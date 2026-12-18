@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/combobox';
 import { InputGroupAddon } from '@/components/ui/input-group';
 import { Kbd } from '@/components/ui/kbd';
+import { basePath } from '@/lib/powerdocs';
 
 interface SearchRecord {
   slug: string;
@@ -37,7 +38,7 @@ let pendingIndex: Promise<SearchRecord[]> | null = null;
 /** The index is a static artifact at the output root; it is fetched once. */
 function loadIndex(): Promise<SearchRecord[]> {
   if (cachedIndex) return Promise.resolve(cachedIndex);
-  pendingIndex ??= fetch('/search-index.json')
+  pendingIndex ??= fetch(`${basePath}/search-index.json`)
     .then(async (response) => {
       if (!response.ok) {
         throw new Error(`search index returned ${response.status}`);

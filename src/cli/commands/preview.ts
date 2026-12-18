@@ -78,6 +78,7 @@ export function previewCommand(product: PowerdocsProduct): Command {
       const listen = ctx.flags.port;
       const notFound = join(root, '404.html');
       const rootReal = realpathSync(root);
+      const basePath = project.config.output.basePath === '/' ? '' : project.config.output.basePath;
 
       const server = createServer((request, response) => {
         let pathname: string;
@@ -86,6 +87,23 @@ export function previewCommand(product: PowerdocsProduct): Command {
         } catch {
           response.writeHead(400).end('Bad request');
           return;
+        }
+
+        if (basePath !== '') {
+          if (pathname === '/' || pathname === basePath) {
+            response.writeHead(302, { location: `${basePath}/` }).end();
+            return;
+          }
+          if (!pathname.startsWith(`${basePath}/`)) {
+            if (existsSync(notFound)) {
+              sendFile(notFound, 404, request, response);
+              return;
+            }
+            response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+            response.end('Not found');
+            return;
+          }
+          pathname = pathname.slice(basePath.length);
         }
 
         let target = resolve(rootReal, `.${pathname}`);
@@ -130,8 +148,9 @@ export function previewCommand(product: PowerdocsProduct): Command {
         await new Promise<void>((done, fail) => {
           server.once('error', fail);
           server.listen(listen, '127.0.0.1', () => {
-            ctx.log.ok(`Preview ready at http://127.0.0.1:${listen}`, {
-              meta: { event: 'start', url: `http://127.0.0.1:${listen}`, port: listen, root },
+            const url = `http://127.0.0.1:${listen}${basePath}`;
+            ctx.log.ok(`Preview ready at ${url}`, {
+              meta: { event: 'start', url, port: listen, root },
             });
             done();
           });
