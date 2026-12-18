@@ -190,6 +190,12 @@ function versionTemplate(
   return value;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
 function absoluteUrl(value: string, file: string, key: string): string {
   let parsed: URL;
   try {
@@ -200,12 +206,12 @@ function absoluteUrl(value: string, file: string, key: string): string {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     fail(file, key, 'must be an http or https URL');
   }
-  return value.replace(/\/+$/, '');
+  return stripTrailingSlashes(value);
 }
 
 function normalizeBasePath(value: string, file: string): string {
   if (!value.startsWith('/')) fail(file, 'output.basePath', 'must start with "/"');
-  const trimmed = value.replace(/\/+$/, '');
+  const trimmed = stripTrailingSlashes(value);
   return trimmed === '' ? '/' : trimmed;
 }
 
@@ -213,7 +219,7 @@ export function normalizeSlug(value: string): string {
   const trimmed = value.trim();
   if (trimmed === '' || trimmed === '/') return '/';
   const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-  const cleaned = withLeading.replace(/\/+$/, '');
+  const cleaned = stripTrailingSlashes(withLeading);
   const segments = cleaned.slice(1).split('/');
   if (segments.some((seg) => seg === '' || seg === '.' || seg === '..' || !/^[A-Za-z0-9._~-]+$/.test(seg))) {
     throw new CoreError(`invalid slug: ${value}`);

@@ -19,9 +19,15 @@ function escapeXml(value: string): string {
     .replaceAll("'", '&apos;');
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
 function pageUrl(siteUrl: string, basePath: string, slug: string): string {
-  const root = siteUrl.replace(/\/+$/, '');
-  const base = basePath === '/' ? '' : basePath.replace(/\/+$/, '');
+  const root = stripTrailingSlashes(siteUrl);
+  const base = basePath === '/' ? '' : stripTrailingSlashes(basePath);
   if (slug === '/') return `${root}${base}/`;
   return `${root}${base}${slug}`;
 }

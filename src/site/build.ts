@@ -98,10 +98,16 @@ async function bundleSite(context: SiteContext): Promise<{
   return { clientDir, assets, renderer };
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
 function robotsTxt(siteUrl: string | null, basePath: string): string {
   const lines = ['User-agent: *', 'Allow: /'];
   if (siteUrl) {
-    const root = siteUrl.replace(/\/+$/, '');
+    const root = stripTrailingSlashes(siteUrl);
     const base = basePath === '/' ? '' : basePath;
     lines.push('', `Sitemap: ${root}${base}/sitemap.xml`);
   }

@@ -38,6 +38,8 @@ export function slugFromPath(pathname: string): string {
   } catch {
     // A malformed escape is left as-is so it fails as a missing page.
   }
-  const withoutTrailing = path.replace(/\/+$/, '');
+  let end = path.length;
+  while (end > 0 && path[end - 1] === '/') end -= 1;
+  const withoutTrailing = path.slice(0, end);
   return withoutTrailing === '' ? '/' : withoutTrailing;
 }
