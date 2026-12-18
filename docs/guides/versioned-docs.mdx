@@ -1,0 +1,101 @@
+---
+title: Versioned docs
+description: Publish the docs from previous releases next to the current ones.
+order: 6
+---
+
+import { Callout } from '@triflarejs/powerdocs/theme/components/mdx';
+
+Versioned docs keep older releases online. The working tree is the current
+version and is served at the root; the newest selected tag names it, and older
+tags are archived under their own prefixes.
+
+<Callout type="note" title="Tags, not releases">
+  Archived content is read from the tag's tree, not from an npm release. A docs fix therefore needs a new tag to appear
+  in an archived version.
+</Callout>
+
+## Enable versions
+
+```yaml
+versions:
+  enabled: true
+  granularity: major
+  limit: 3
+```
+
+With tags `v1.0.0`, `v1.4.0`, and `v2.0.0`, the build writes:
+
+- `/` and `/guide/setup` from the working tree, labeled `2.x (latest)`;
+- `/v1` and `/v1/guide/setup` from the newest `v1` tag.
+
+The newest tag's own snapshot is not built separately: the working tree is what
+readers see for the current version, including documentation changes made since
+that release. A tag becomes an archived URL once a newer tag exists. With a
+single tag, the site has one version and no archived copy.
+
+Tags must be present in the checkout. CI systems that fetch a single commit need
+the full history and tags, for example `fetch-depth: 0` with the default
+`actions/checkout`.
+
+## Options
+
+| Key                    | Default       | Meaning                                                                    |
+| ---------------------- | ------------- | -------------------------------------------------------------------------- |
+| `versions.enabled`     | `false`       | Build archived versions.                                                   |
+| `versions.granularity` | `major`       | `major` keeps the newest tag per major; `minor` keeps one per major.minor. |
+| `versions.include`     | `[]`          | Only these tags, versions, numbers, or ids. Empty keeps all.               |
+| `versions.exclude`     | `[]`          | Tags, versions, numbers, or ids to drop.                                   |
+| `versions.limit`       | `3`           | How many versions to build, newest first.                                  |
+| `versions.tagPattern`  | `v{version}`  | Tag template; `{version}` receives the semantic version.                   |
+| `versions.path`        | `/v{version}` | URL prefix for archived versions.                                          |
+| `versions.current`     | newest        | Tag, version, or number that labels the root instead of the newest tag.    |
+
+Prereleases are skipped unless `include` names their tag or exact version. A tag
+that does not match the pattern is ignored. `include` and `exclude` match any tag
+in a group, so `v1.0.0` can select the `1.x` version even when `v1.4.0` is the
+newest tag in it.
+
+```yaml
+versions:
+  enabled: true
+  granularity: minor
+  limit: 4
+  tagPattern: 'docs-v{version}'
+  path: '/docs/v{version}'
+  exclude:
+    - 1.0
+  current: v2.1.0
+```
+
+<Callout type="warning" title="Keep the list short">
+  Every version is scanned, rendered, and indexed in the same build. The `limit` default of three keeps builds
+  predictable; a large limit grows both build time and output size.
+</Callout>
+
+## What changes in the site
+
+The header gains a version selector that keeps the reader on the same page when
+that page exists in the target version, and falls back to the target version's
+landing page when it does not. Archived pages show a notice with a link to the
+current version.
+
+Sidebars, previous/next links, breadcrumbs, and links inside MDX all stay inside
+the version being read. Search covers every version and filters results to the
+current one. The sitemap lists every version.
+
+The archived sidebar is always built from the tag's folder structure. `site.nav`
+only shapes the current version, so adding a page to the current nav cannot
+break an old tag. Edit links are hidden on archived pages because the source at
+that tag is not what the reader should change.
+
+Broken links in archived content are reported as warnings, never build failures:
+the content cannot be fixed without a new tag. The current version still follows
+`check.brokenLinks`.
+
+## Development
+
+`powerdocs dev` extracts the same tagged content and serves every version, so the
+selector and archived pages work before a build. Extraction is cached under
+`.powerdocs/versions/` by tag commit; deleting that directory forces a fresh
+copy.

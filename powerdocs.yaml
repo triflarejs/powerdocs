@@ -1,0 +1,20 @@
+# Yes, PowerDocs in PowerDocs!
+
+$schema: https://raw.githubusercontent.com/triflarejs/powerdocs/latest/schema.json
+content:
+  dir: docs
+output:
+  dir: site-dist
+  basePath: /
+site:
+  url: https://triflare.sdisk.us/powerdocs/docs
+  nav: []
+  editLink: https://github.com/triflarejs/powerdocs/edit/latest/docs/{path}
+theme:
+  mode: system
+search:
+  enabled: true
+markdown:
+  codeTheme: github-light
+check:
+  brokenLinks: error
