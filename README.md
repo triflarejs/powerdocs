@@ -1,42 +1,74 @@
 <div align="center">
 
-<!-- Drop an `assets/icon.svg` into the repository and uncomment the line below. -->
-<!-- <p><img src="./assets/icon.svg" alt="{{title}}" width="96" height="96"></p> -->
+<p><img src="https://github.com/triflarejs/powerdocs/raw/refs/heads/alpha/assets/icon.svg" alt="Triflare PowerDocs" width="96" height="96"></p>
 
-# {{title}}
+# Triflare PowerDocs
 
-![](https://img.shields.io/github/v/release/{{owner}}/{{slug}})
-![](https://img.shields.io/github/issues/{{owner}}/{{slug}})
-![](https://img.shields.io/github/issues-pr/{{owner}}/{{slug}})
-![](https://github.com/{{owner}}/{{slug}}/actions/workflows/ci.yml/badge.svg)
+![](https://img.shields.io/github/v/release/triflarejs/powerdocs)
+![](https://img.shields.io/github/issues/triflarejs/powerdocs)
+![](https://img.shields.io/github/issues-pr/triflarejs/powerdocs)
+![](https://github.com/triflarejs/powerdocs/actions/workflows/ci.yml/badge.svg)
 
-_{{description}}_
+_Generate documentation websites with Markdown._
 
 </div>
 
 ## Why
 
-<!-- Two or three sentences: the problem, who has it, and what this package changes for them. -->
+Package authors need clean URLs, a sidebar, search, highlighted code, and old release docs, but they should not have to maintain a separate website. PowerDocs turns a `docs/` folder of Markdown and MDX files into a static documentation site. The same React theme renders the local preview and the built pages.
 
 ## Features
 
-- **Feature:** What it gives the reader, in one line.
-- **Feature:** What it gives the reader, in one line.
-- **Feature:** What it gives the reader, in one line.
+- **Markdown and MDX:** Every `.md` and `.mdx` file becomes a page. Frontmatter sets the title, description, order, draft status, and table of contents, and MDX pages can use the theme's components.
+- **Navigation:** The sidebar follows the folder structure by default, or use `site.nav` to set it by hand. Pages get breadcrumbs and previous/next links.
+- **Static output:** Each page is prerendered to its own `index.html`. The build also writes `404.html`, `robots.txt`, `sitemap.xml`, and `search-index.json`, and supports a subpath with `output.basePath`.
+- **Built-in search:** Search runs in the browser against the generated index. The header button and Ctrl K (⌘K on macOS) open it.
+- **Code blocks:** Shiki highlights code at build time, with light and dark themes and a copy button on each block.
+- **Versioned docs:** Build archived copies of older git tags beside the current docs, with a version selector in the header.
+- **Theme overrides:** Override any theme file in `powerdocs/theme/` before a dev run or build.
+- **Command line:** `init`, `dev`, `build`, `preview`, `check`, and shell completion for bash, zsh, and fish.
 
 ## Install
 
 ```sh
-npm install {{name}}
+npm install -g @triflarejs/powerdocs
 ```
+
+`powerdocs init` installs dependencies for its website on your project.
 
 ## Usage
 
-```ts
-import { greet } from '{{name}}';
+Create a docs project in the current folder, then start the dev server:
 
-console.log(greet('world'));
+```sh
+powerdocs init
+powerdocs dev
 ```
+
+`init` writes `powerdocs.yml` and `docs/index.md`. Add Markdown or MDX files to `docs/`, then build the static site:
+
+```sh
+powerdocs build
+```
+
+The default build directory is `dist`. `site.url` is optional, but the build needs it to write a sitemap and absolute links.
+
+To configure the build, edit `powerdocs.yml`:
+
+```yaml
+content:
+  dir: docs
+output:
+  dir: dist
+  basePath: /
+site:
+  url: https://example.com
+  nav: []
+search:
+  enabled: true
+```
+
+See the full configuration reference in `docs/getting-started/configuration.mdx`.
 
 ## Compatibility
 
@@ -47,11 +79,9 @@ console.log(greet('world'));
 | Bun      | Not supported |
 | CommonJS | Not supported |
 
-The package is ESM only. Types ship with the package.
-
 ## Part of Triflare
 
-{{title}} is part of [Triflare](https://github.com/triflarejs), building TypeScript tools for developers. See the [other products](https://github.com/triflarejs).
+Triflare PowerDocs is part of [Triflare](https://github.com/triflarejs), building TypeScript tools for developers. See the [other products](https://github.com/triflarejs).
 
 ## Contributing
 
