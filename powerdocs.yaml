@@ -7,7 +7,7 @@ output:
   dir: site-dist
   basePath: /
 site:
-  url: https://triflare.sdisk.us/powerdocs/docs
+  url: https://triflarejs.github.io/powerdocs
   nav: []
   editLink: https://github.com/triflarejs/powerdocs/edit/latest/docs/{path}
 theme:
