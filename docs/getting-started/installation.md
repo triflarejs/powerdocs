@@ -62,6 +62,4 @@ bundle and a Node renderer; each page is prerendered from the same React tree
 the browser hydrates and written as `<slug>/index.html`, so a host serves clean
 URLs without rewrites.
 
-When `output.basePath` is not `/`, the base path is kept: pages are written
-under `dist/<base>/`, links carry the prefix, and assets stay at `/assets`.
-Deploy the output at the host root with the app served from the base path.
+When `output.basePath` is not `/`, pages stay at the output root and links, assets, favicon, and search index URLs carry the prefix. Deploy the output directory at that subpath.

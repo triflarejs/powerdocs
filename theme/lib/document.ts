@@ -1,6 +1,7 @@
 import themeScript from './theme-script.txt?raw';
 
 import { brandStyle } from './brand';
+import { basePath } from './powerdocs';
 
 // Runs before paint so a dark-mode visitor does not see a white flash. The
 // toggle writes the same `theme` key. The dev server inlines the same file.
@@ -46,13 +47,14 @@ export function documentHtml({
   const scripts = staticPage
     ? ''
     : assets.js.map((src) => `<script type="module" src="${src}"></script>`).join('\n    ');
+  const favicon = `${basePath}/favicon.ico`;
 
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="${favicon}" sizes="any" />
     <script>${THEME_SCRIPT}</script>
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeAttribute(description)}" />${

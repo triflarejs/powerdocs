@@ -95,7 +95,7 @@ test('the 404 page keeps the theme', async () => {
   assert.doesNotMatch(notFound, /modulepreload/);
 });
 
-test('a subpath build keeps pages under the base path', async () => {
+test('a subpath build keeps pages at the root and prefixes URLs', async () => {
   const config = loadConfig(FIXTURE);
   const subpath = await buildSite({
     projectRoot: FIXTURE,
@@ -107,12 +107,17 @@ test('a subpath build keeps pages under the base path', async () => {
   });
 
   assert.equal(subpath.pageCount, 2);
-  assert.ok(existsSync(join(SUBPATH_OUT, 'manual', 'index.html')));
-  assert.ok(existsSync(join(SUBPATH_OUT, 'manual', 'guide', 'setup', 'index.html')));
+  assert.ok(existsSync(join(SUBPATH_OUT, 'index.html')));
+  assert.ok(existsSync(join(SUBPATH_OUT, 'guide', 'setup', 'index.html')));
   assert.ok(existsSync(join(SUBPATH_OUT, '404.html')));
+  assert.equal(existsSync(join(SUBPATH_OUT, 'manual')), false);
 
-  const html = await readFile(join(SUBPATH_OUT, 'manual', 'index.html'), 'utf8');
+  const html = await readFile(join(SUBPATH_OUT, 'index.html'), 'utf8');
   assert.match(html, /href="\/manual\/guide\/setup"/);
+  assert.match(html, /<link rel="stylesheet" href="\/manual\/assets\/[^"]+\.css"/);
+  assert.match(html, /<script type="module" src="\/manual\/assets\/[^"]+\.js"/);
+  assert.match(html, /href="\/manual\/favicon.ico"/);
+  assert.doesNotMatch(html, /(?:href|src)="\/assets\//);
 
   const sitemap = await readFile(join(SUBPATH_OUT, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /<loc>https:\/\/example\.com\/manual\/<\/loc>/);
