@@ -134,11 +134,13 @@ function commonConfig(context: SiteContext): RsbuildConfig {
 }
 
 /**
- * The browser bundle. Assets are served from the site root, matching the
- * documented contract where a subpath deployment keeps `/assets` absolute.
+ * The browser bundle. Asset URLs carry the configured base path so a subpath
+ * deployment can serve the output directory from that prefix.
  */
 export async function clientConfig(context: SiteContext): Promise<RsbuildConfig> {
   const base = commonConfig(context);
+  const basePath = context.config.output.basePath;
+  const assetPrefix = basePath === '/' ? '/' : `${basePath}/`;
   const plugins = await rsdoctorPlugins();
   return {
     ...base,
@@ -152,7 +154,7 @@ export async function clientConfig(context: SiteContext): Promise<RsbuildConfig>
     },
     output: {
       target: 'web',
-      assetPrefix: '/',
+      assetPrefix,
       distPath: {
         root: join(context.siteDir, 'build', 'client'),
         js: 'assets',

@@ -5,9 +5,9 @@ content:
   dir: docs
 output:
   dir: site-dist
-  basePath: /
+  basePath: /powerdocs
 site:
-  url: https://triflarejs.github.io/powerdocs
+  url: https://triflarejs.github.io
   nav: []
   editLink: https://github.com/triflarejs/powerdocs/edit/latest/docs/{path}
 theme:

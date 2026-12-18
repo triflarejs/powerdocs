@@ -247,13 +247,10 @@ export async function buildSite(options: BuildOptions = {}): Promise<BuildResult
     await cp(site.publicDir, outResolved, { recursive: true });
   }
 
-  // A subpath build keeps the base-path layout: the pages live under
-  // dist/<base>/, while artifacts that hosts look for at the root stay there.
-  const basePrefix = config.output.basePath === '/' ? '' : config.output.basePath.slice(1);
-  const pageRoot = join(outResolved, basePrefix);
-
+  // Pages stay at the output root, while links and asset URLs carry the base
+  // path, so the output directory can be deployed at that subpath.
   for (const entry of visible) {
-    const target = pageFile(pageRoot, entry.href);
+    const target = pageFile(outResolved, entry.href);
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, renderer.render(pageUrl(config.output.basePath, entry.href), assets), 'utf8');
   }
