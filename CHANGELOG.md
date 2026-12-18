@@ -1,3 +1,9 @@
+## [1.0.1-alpha.1](https://github.com/triflarejs/powerdocs/compare/v1.0.0...v1.0.1-alpha.1) (2026-12-18)
+
+### Bug Fixes
+
+* **build:** build docs sites from a global install ([e2d3818](https://github.com/triflarejs/powerdocs/commit/e2d3818590646abd8c52898d36d0964e124a0712942ab2c977730eabac86d300))
+
 # 1.0.0 (2026-12-18)
 
 ### Features
