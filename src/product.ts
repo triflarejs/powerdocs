@@ -98,7 +98,6 @@ function buildBranding(
   return {
     name: manifest.name,
     binary: manifest.command ?? 'powerdocs',
-    packageName: pkg.name,
     version: pkg.version,
     tagline: manifest.tagline ?? FALLBACK_TAGLINE,
     colors: {
