@@ -147,3 +147,14 @@ vite.config.ts.timestamp-*
 
 # Rstack CLI cache and hooks
 .rstack/
+
+# Rsdoctor reports
+.rsdoctor/
+rsdoctor-*
+
+# PowerDocs generated site
+site-dist/
+.powerdocs/
+.powerdocs-test/
+.powerdocs-cli-test-*/
+.powerdocs-version-test-*/

@@ -1,0 +1,36 @@
+---
+title: PowerDocs
+description: Documentation sites for npm packages, built in Node.
+order: 0
+---
+
+import { Card, Cards } from '@triflarejs/powerdocs/theme/components/mdx';
+
+PowerDocs renders a `docs/` folder as a documentation site. Pages are Markdown
+or MDX, the interface is a React Router app made from shadcn components, and the
+site's name, tagline, and colors come from the package's `product.yaml`.
+
+<Cards>
+  <Card title="Local development" href="/getting-started/installation">
+    Install the dependencies, run the theme, and see your content at localhost.
+  </Card>
+  <Card title="Configuration" href="/getting-started/configuration">
+    What powerdocs.yml controls and which settings have defaults.
+  </Card>
+  <Card title="Writing content" href="/guides/writing-content">
+    Frontmatter, slugs, the sidebar, and the components available in MDX.
+  </Card>
+  <Card title="Code blocks" href="/guides/code-blocks">
+    Syntax highlighting, themes, and the copy button.
+  </Card>
+</Cards>
+
+## How a page is built
+
+A file's path inside `docs/` becomes its URL. `docs/index.md` is `/`,
+`docs/guides/writing-content.mdx` is `/guides/writing-content`, and a numeric
+prefix such as `01-install.md` sets the order without appearing in the URL.
+
+Each page's frontmatter supplies the title and description used by the page,
+the sidebar, and the document metadata. The first heading after that drives the
+table of contents on the right.

@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/triflare/powerdocs/alpha/schema.json",
+  "title": "PowerDocs configuration",
+  "description": "Settings for powerdocs.yml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "This schema, for editor completion."
+    },
+    "content": {
+      "type": "object",
+      "description": "Where the Markdown and MDX files live.",
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "type": "string",
+          "minLength": 1,
+          "default": "docs",
+          "description": "Folder holding .md and .mdx files, relative to the project root."
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "description": "Where the static build is written and how it is served.",
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "type": "string",
+          "minLength": 1,
+          "default": "dist",
+          "description": "Output folder, relative to the project root."
+        },
+        "basePath": {
+          "type": "string",
+          "pattern": "^/",
+          "default": "/",
+          "description": "Path prefix for a site served under a subpath."
+        }
+      }
+    },
+    "site": {
+      "type": "object",
+      "description": "Site metadata, navigation, and source links.",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "default": null,
+          "description": "Absolute URL of the deployed site. Required for a sitemap."
+        },
+        "nav": {
+          "type": "array",
+          "default": [],
+          "description": "Manual sidebar. Empty means the folder structure is used.",
+          "items": {
+            "$ref": "#/$defs/navEntry"
+          }
+        },
+        "editLink": {
+          "type": ["string", "null"],
+          "default": null,
+          "description": "Template for the edit link, with {path} for the source file."
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["light", "dark", "system"],
+          "default": "system",
+          "description": "Initial color scheme."
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the search trigger is shown."
+        }
+      }
+    },
+    "markdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "codeTheme": {
+          "type": "string",
+          "minLength": 1,
+          "default": "github-light",
+          "description": "Shiki theme for light mode."
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "brokenLinks": {
+          "type": "string",
+          "enum": ["error", "warn", "off"],
+          "default": "error",
+          "description": "How an internal link to a missing page is reported."
+        }
+      }
+    },
+    "versions": {
+      "type": "object",
+      "description": "Build one version of the docs per git tag, current at the root.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether archived versions are built."
+        },
+        "granularity": {
+          "type": "string",
+          "enum": ["major", "minor"],
+          "default": "major",
+          "description": "Group tags by major, or by major.minor."
+        },
+        "include": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Only these tags, versions, numbers, or ids. Empty keeps all."
+        },
+        "exclude": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Tags, versions, numbers, or ids to drop."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 3,
+          "description": "How many versions to build, newest first."
+        },
+        "tagPattern": {
+          "type": "string",
+          "pattern": "\\{version\\}",
+          "default": "v{version}",
+          "description": "Tag template; {version} receives the semantic version."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/.*\\{version\\}",
+          "default": "/v{version}",
+          "description": "URL prefix for archived versions."
+        },
+        "current": {
+          "type": ["string", "null"],
+          "default": null,
+          "description": "Version served at the root. Defaults to the newest."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "navEntry": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "A page slug."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["slug"],
+          "properties": {
+            "slug": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string",
+              "description": "Sidebar label instead of the page title."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "items"],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/navEntry"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
