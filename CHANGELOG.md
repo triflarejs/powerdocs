@@ -1,3 +1,9 @@
+# [1.1.0-alpha.1](https://github.com/triflarejs/powerdocs/compare/v1.0.1...v1.1.0-alpha.1) (2026-12-22)
+
+### Features
+
+* **config:** set product details in powerdocs.yml ([5f86237](https://github.com/triflarejs/powerdocs/commit/5f862376887a6f5a5a9fbeb445390aaaa63e99105eee920924c3435264e59089))
+
 ## [1.0.1](https://github.com/triflarejs/powerdocs/compare/v1.0.0...v1.0.1) (2026-12-18)
 
 ### Bug Fixes

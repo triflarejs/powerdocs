@@ -7,6 +7,8 @@ import { getProductSection, getProductValue } from '@triflarejs/libproduct';
 import type { ProductManifest } from '@triflarejs/libproduct';
 import { loadOwnProductManifest } from '@triflarejs/libproduct/node';
 
+import type { ProductConfig } from './core/config.ts';
+
 // The package root, which holds product.yaml, theme, schema.json and package.json
 // in a published install and in this checkout.
 export const PACKAGE_ROOT = resolve(import.meta.dirname, '..');
@@ -31,6 +33,24 @@ export interface SiteProduct {
   author?: string;
   homepage?: string;
   colors: ProductColors;
+}
+
+/** Merge the product settings from powerdocs.yml over the packaged defaults. */
+export function resolveSiteProduct(base: SiteProduct, details: ProductConfig): SiteProduct {
+  const author = details.author ?? base.author;
+  const homepage = details.homepage ?? base.homepage;
+  return {
+    name: details.name ?? base.name,
+    version: details.version ?? base.version,
+    tagline: details.tagline ?? base.tagline,
+    ...(author !== undefined && { author }),
+    ...(homepage !== undefined && { homepage }),
+    colors: {
+      primary: details.colors.primary ?? base.colors.primary,
+      secondary: details.colors.secondary ?? base.colors.secondary,
+      tertiary: details.colors.tertiary ?? base.colors.tertiary,
+    },
+  };
 }
 
 export interface PowerdocsProduct {

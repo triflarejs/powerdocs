@@ -22,6 +22,21 @@ export interface VersionsConfig {
   current: string | null;
 }
 
+export interface ProductColorsConfig {
+  primary: string | null;
+  secondary: string | null;
+  tertiary: string | null;
+}
+
+export interface ProductConfig {
+  name: string | null;
+  version: string | null;
+  tagline: string | null;
+  author: string | null;
+  homepage: string | null;
+  colors: ProductColorsConfig;
+}
+
 export interface PowerdocsConfig {
   content: { dir: string };
   output: { dir: string; basePath: string };
@@ -30,6 +45,7 @@ export interface PowerdocsConfig {
     nav: NavConfigEntry[];
     editLink: string | null;
   };
+  product: ProductConfig;
   theme: { mode: ThemeMode };
   search: { enabled: boolean };
   markdown: { codeTheme: string };
@@ -47,6 +63,14 @@ export const DEFAULT_CONFIG: PowerdocsConfig = {
   content: { dir: 'docs' },
   output: { dir: 'dist', basePath: '/' },
   site: { url: null, nav: [], editLink: null },
+  product: {
+    name: null,
+    version: null,
+    tagline: null,
+    author: null,
+    homepage: null,
+    colors: { primary: null, secondary: null, tertiary: null },
+  },
   theme: { mode: 'system' },
   search: { enabled: true },
   markdown: { codeTheme: 'github-light' },
@@ -71,6 +95,7 @@ export const CONFIG_SECTIONS = {
   content: ['dir'],
   output: ['dir', 'basePath'],
   site: ['url', 'nav', 'editLink'],
+  product: ['name', 'version', 'tagline', 'author', 'homepage', 'colors'],
   theme: ['mode'],
   search: ['enabled'],
   markdown: ['codeTheme'],
@@ -78,6 +103,7 @@ export const CONFIG_SECTIONS = {
   versions: ['enabled', 'granularity', 'include', 'exclude', 'limit', 'tagPattern', 'path', 'current'],
 } as const;
 
+export const PRODUCT_COLOR_KEYS = ['primary', 'secondary', 'tertiary'] as const;
 export const THEME_MODES: ThemeMode[] = ['light', 'dark', 'system'];
 export const BROKEN_LINK_MODES: BrokenLinksMode[] = ['error', 'warn', 'off'];
 export const VERSION_GRANULARITIES: VersionGranularity[] = ['major', 'minor'];
@@ -128,6 +154,15 @@ function booleanSetting(
   if (value === undefined || value === null) return fallback;
   if (typeof value !== 'boolean') {
     fail(file, `${key}.${name}`, 'must be true or false');
+  }
+  return value;
+}
+
+function hexColor(sectionValue: Record<string, unknown>, name: string, file: string, key: string): string | null {
+  const value = stringSetting(sectionValue, name, file, key);
+  if (value === null) return null;
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
+    fail(file, `${key}.${name}`, 'must be a hex color such as "#28AAED"');
   }
   return value;
 }
@@ -291,6 +326,14 @@ export function parseConfig(source: string, { file = CONFIG_FILENAME }: { file?:
   const content = section(raw, 'content', [...CONFIG_SECTIONS.content], file);
   const output = section(raw, 'output', [...CONFIG_SECTIONS.output], file);
   const site = section(raw, 'site', [...CONFIG_SECTIONS.site], file);
+  const product = section(raw, 'product', [...CONFIG_SECTIONS.product], file);
+  const productColorsValue = product.colors;
+  let productColors: Record<string, unknown> = {};
+  if (productColorsValue !== undefined && productColorsValue !== null) {
+    if (!isRecord(productColorsValue)) fail(file, 'product.colors', 'must be a map of settings');
+    assertKeys(productColorsValue, [...PRODUCT_COLOR_KEYS], file, 'product.colors');
+    productColors = productColorsValue;
+  }
   const theme = section(raw, 'theme', [...CONFIG_SECTIONS.theme], file);
   const search = section(raw, 'search', [...CONFIG_SECTIONS.search], file);
   const markdown = section(raw, 'markdown', [...CONFIG_SECTIONS.markdown], file);
@@ -302,6 +345,11 @@ export function parseConfig(source: string, { file = CONFIG_FILENAME }: { file?:
   const basePathValue = stringSetting(output, 'basePath', file, 'output') ?? DEFAULT_CONFIG.output.basePath;
   const siteUrlValue = stringSetting(site, 'url', file, 'site');
   const editLink = stringSetting(site, 'editLink', file, 'site');
+  const productName = stringSetting(product, 'name', file, 'product');
+  const productVersion = stringSetting(product, 'version', file, 'product');
+  const productTagline = stringSetting(product, 'tagline', file, 'product');
+  const productAuthor = stringSetting(product, 'author', file, 'product');
+  const productHomepageValue = stringSetting(product, 'homepage', file, 'product');
   const mode = stringSetting(theme, 'mode', file, 'theme') ?? DEFAULT_CONFIG.theme.mode;
   if (!THEME_MODES.includes(mode as ThemeMode)) {
     fail(file, 'theme.mode', `must be one of ${THEME_MODES.join(', ')}`);
@@ -338,6 +386,18 @@ export function parseConfig(source: string, { file = CONFIG_FILENAME }: { file?:
       url: siteUrlValue === null ? null : absoluteUrl(siteUrlValue, file, 'site.url'),
       nav: navList(site.nav, file),
       editLink,
+    },
+    product: {
+      name: productName,
+      version: productVersion,
+      tagline: productTagline,
+      author: productAuthor,
+      homepage: productHomepageValue === null ? null : absoluteUrl(productHomepageValue, file, 'product.homepage'),
+      colors: {
+        primary: hexColor(productColors, 'primary', file, 'product.colors'),
+        secondary: hexColor(productColors, 'secondary', file, 'product.colors'),
+        tertiary: hexColor(productColors, 'tertiary', file, 'product.colors'),
+      },
     },
     theme: { mode: mode as ThemeMode },
     search: {

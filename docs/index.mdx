@@ -8,7 +8,8 @@ import { Card, Cards } from '@triflarejs/powerdocs/theme/components/mdx';
 
 PowerDocs renders a `docs/` folder as a documentation site. Pages are Markdown
 or MDX, the interface is a React Router app made from shadcn components, and the
-site's name, tagline, and colors come from the package's `product.yaml`.
+site's name, tagline, and colors come from the `product` section of
+`powerdocs.yml`, falling back to the package's `product.yaml`.
 
 <Cards>
   <Card title="Local development" href="/getting-started/installation">

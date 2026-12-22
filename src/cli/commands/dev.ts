@@ -10,7 +10,7 @@ import { defineCommand } from '@triflarejs/libconsole';
 import type { Command } from '@triflarejs/libconsole';
 
 import { manifestVersion } from '../../core/versions.ts';
-import type { PowerdocsProduct } from '../../product.ts';
+import { resolveSiteProduct, type PowerdocsProduct } from '../../product.ts';
 import { writeContentFiles } from '../../rsbuild/content.ts';
 import { materializeSite } from '../../site/materialize.ts';
 import { prepareSiteVersions } from '../../site/prepare.ts';
@@ -95,7 +95,7 @@ export function devCommand(product: PowerdocsProduct): Command {
             {
               projectRoot: root,
               config,
-              product: product.site,
+              product: resolveSiteProduct(product.site, config.product),
               siteDir: site.siteDir,
               themeDir: site.themeDir,
               generatedDir: site.generatedDir,
