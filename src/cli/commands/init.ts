@@ -32,7 +32,11 @@ function projectName(root: string, manifest: PackageJson | null): string {
   return name && name !== '' ? name : basename(root);
 }
 
-function configTemplate(product: PowerdocsProduct): string {
+function yamlScalar(value: string): string {
+  return /^[A-Za-z0-9][A-Za-z0-9._ -]*$/.test(value) ? value : JSON.stringify(value);
+}
+
+function configTemplate(product: PowerdocsProduct, name: string): string {
   const { contentDirectory, outputDirectory } = product.defaults;
   return `# Settings for the docs build.
 content:
@@ -44,6 +48,8 @@ site:
   # Set this to the deployed origin to get a sitemap and absolute URLs.
   url: null
   nav: []
+product:
+  name: ${yamlScalar(name)}
 search:
   enabled: true
 `;
@@ -109,7 +115,7 @@ export function initCommand(product: PowerdocsProduct): Command {
       directory: { type: 'string', description: 'Directory for the new docs project', required: false },
     },
     flags: {
-      name: { type: 'string', description: 'Name used in the starter page' },
+      name: { type: 'string', description: 'Name used for the site and starter page' },
       force: { type: 'boolean', alias: 'f', description: 'Overwrite existing files' },
       install: {
         type: 'boolean',
@@ -145,7 +151,7 @@ export function initCommand(product: PowerdocsProduct): Command {
 
       const { configFilename, contentDirectory } = product.defaults;
       const files: Record<string, () => string> = {
-        [configFilename]: () => configTemplate(product),
+        [configFilename]: () => configTemplate(product, name),
         [`${contentDirectory}/index.md`]: () => docsTemplate(name),
       };
 

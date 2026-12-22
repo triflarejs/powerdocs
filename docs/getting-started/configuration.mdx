@@ -19,6 +19,12 @@ project supplies; there are no environment variables that override it.
 | `site.url`           | none           | Absolute URL used for absolute links and the sitemap.          |
 | `site.nav`           | `[]`           | Manual sidebar; empty means the directory structure is used.   |
 | `site.editLink`      | none           | Template for the edit link, with `{path}` for the source file. |
+| `product.name`       | packaged value | Site name shown in the sidebar and page titles.                |
+| `product.version`    | packaged value | Version shown in the sidebar footer.                           |
+| `product.tagline`    | packaged value | Short summary shown under the site name.                       |
+| `product.author`     | packaged value | Product author.                                                |
+| `product.homepage`   | packaged value | Absolute URL for the product link in the header.               |
+| `product.colors`     | packaged value | `primary`, `secondary`, and `tertiary` hex colors.             |
 | `theme.mode`         | `system`       | `light`, `dark`, or `system`.                                  |
 | `search.enabled`     | `true`         | Whether the search trigger is shown.                           |
 | `markdown.codeTheme` | `github-light` | Shiki theme for light mode.                                    |
@@ -28,27 +34,42 @@ project supplies; there are no environment variables that override it.
 Unknown keys are rejected, so a misspelled `basePath` cannot silently ship a
 broken deployment.
 
-<Callout type="note" title="Identity is packaged">
-  The site's name, tagline, and colors come from the `product.yaml` that ships with PowerDocs. A project's own
-  `product.yaml` is not read; project-specific styling belongs in `powerdocs/theme/` overrides.
+<Callout type="note" title="Product details are yours to set">
+  Set `product` in `powerdocs.yml` to name your site, describe it, and choose its colors. Omitted values keep the
+  defaults from the packaged `product.yaml`.
 </Callout>
 
-## Identity
+## Product details
+
+Set `product` in `powerdocs.yml` to define the site identity. Every key is
+optional, and an omitted key keeps the value from the packaged `product.yaml`.
+A project's own `product.yaml` is not read.
+
+```yaml
+product:
+  name: Acme SDK
+  version: 2.1.0
+  tagline: Build integrations with Acme.
+  author: Acme
+  homepage: https://acme.example
+  colors:
+    primary: '#28AAED'
+    secondary: '#0284C7'
+    tertiary: '#005EA1'
+```
+
+`product.colors.primary` becomes the primary button and link color, with text
+chosen for contrast. `product.colors.secondary` and `product.colors.tertiary`
+are exposed as `--brand-secondary` and `--brand-tertiary` for custom components.
+Colors must be hex values such as `#28AAED` or `#28A`. `product.homepage` adds
+the product link to the header.
 
 The packaged `product.yaml` belongs to the PowerDocs codebase and travels with
 the installed package. It follows the LibProduct manifest schema and is loaded
-with `@triflarejs/libproduct`. It supplies the site title, tagline, and palette.
-The CLI uses the same manifest for its name, version, and primary and secondary
-colors through `@triflarejs/libconsole`. Dropping a `product.yaml` at a project
-root has no effect.
-
-`theme.accent` becomes the primary button and link color, with text chosen for
-contrast. `theme.accentSecondary` and the custom `branding.colors.tertiary`
-value are exposed as `--brand-secondary` and `--brand-tertiary` for custom
-components. The CLI uses the primary and secondary colors only, because
-LibConsole branding has no tertiary color. The custom `defaults` section sets
-the default config file name, content directory, output directory, and dev
-port.
+with `@triflarejs/libproduct`. The CLI uses the same manifest for its name,
+version, and primary and secondary colors through `@triflarejs/libconsole`.
+The custom `defaults` section sets the default config file name, content
+directory, output directory, and dev port.
 
 ## Manual navigation
 
