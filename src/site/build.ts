@@ -10,7 +10,7 @@ import { findBrokenLinks, type BrokenLink } from '../core/links.ts';
 import { buildSearchIndex } from '../core/search.ts';
 import { buildSitemap } from '../core/sitemap.ts';
 import { manifestVersion, versionHref } from '../core/versions.ts';
-import { loadPowerdocsProduct, type SiteProduct } from '../product.ts';
+import { loadPowerdocsProduct, resolveSiteProduct, type SiteProduct } from '../product.ts';
 import { writeContentFiles } from '../rsbuild/content.ts';
 import { materializeSite, SITE_PATH } from './materialize.ts';
 import { prepareSiteVersions } from './prepare.ts';
@@ -148,7 +148,8 @@ export async function buildSite(options: BuildOptions = {}): Promise<BuildResult
   const started = performance.now();
   const projectRoot = resolve(options.projectRoot ?? process.cwd());
   const config = options.config ?? loadConfig(projectRoot);
-  const product = options.product ?? (await loadPowerdocsProduct()).site;
+  const baseProduct = options.product ?? (await loadPowerdocsProduct()).site;
+  const product = resolveSiteProduct(baseProduct, config.product);
 
   const prepared = await prepareSiteVersions({ projectRoot, config });
   const visible = prepared.versions.flatMap((entry) =>

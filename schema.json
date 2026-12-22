@@ -69,6 +69,69 @@
         }
       }
     },
+    "product": {
+      "type": "object",
+      "description": "Product details shown on the docs site. Omitted values keep the packaged defaults.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": null,
+          "description": "Site name shown in the sidebar and page titles."
+        },
+        "version": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": null,
+          "description": "Product version shown in the sidebar footer."
+        },
+        "tagline": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": null,
+          "description": "Short summary shown under the site name."
+        },
+        "author": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": null,
+          "description": "Product author."
+        },
+        "homepage": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "default": null,
+          "description": "Absolute URL for the product link in the header."
+        },
+        "colors": {
+          "type": "object",
+          "description": "Brand colors. Each omitted color keeps the packaged value.",
+          "additionalProperties": false,
+          "default": { "primary": null, "secondary": null, "tertiary": null },
+          "properties": {
+            "primary": {
+              "type": ["string", "null"],
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "default": null,
+              "description": "Primary button and link color, as a hex value."
+            },
+            "secondary": {
+              "type": ["string", "null"],
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "default": null,
+              "description": "Secondary brand color, exposed as --brand-secondary."
+            },
+            "tertiary": {
+              "type": ["string", "null"],
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "default": null,
+              "description": "Tertiary brand color, exposed as --brand-tertiary."
+            }
+          }
+        }
+      }
+    },
     "theme": {
       "type": "object",
       "additionalProperties": false,

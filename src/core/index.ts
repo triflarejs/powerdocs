@@ -7,6 +7,8 @@ export {
   type LoadedConfig,
   type NavConfigEntry,
   type PowerdocsConfig,
+  type ProductColorsConfig,
+  type ProductConfig,
   type ThemeMode,
   type VersionGranularity,
   type VersionsConfig,

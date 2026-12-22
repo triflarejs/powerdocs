@@ -64,6 +64,9 @@ output:
 site:
   url: https://example.com
   nav: []
+product:
+  name: My Docs
+  tagline: Documentation for My Product.
 search:
   enabled: true
 ```
