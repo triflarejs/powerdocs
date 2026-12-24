@@ -122,7 +122,7 @@
   "overrides": {
     "@rstackjs/cli-win32-ia32-msvc": "0.10.2",
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "^6.1.5"
+      "postcss-selector-parser": "^7.0.0"
     }
   }
 }
